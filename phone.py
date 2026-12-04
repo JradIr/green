@@ -1,33 +1,33 @@
 import logging
-logging.basicConfig(level=logging.INFO, format="%(levelname)s, %(message)s")
 
-def myfunction(message: str):
-  if message == "God":
-    print(" is good!")
-  else:
-    print("null")
-  return {message}
-result = myfunction("God")
-print(result)
-logging.info("starting session")
+logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
-num=0
-while True:
-  if num < 5:
-    num += 1
-    print(num)
-  else:
-    break
 
-def get_initial(initial: str):
-  return f"Initial: {initial} "
+def check_message(message: str) -> str:
+    if message == "God":
+        return f"{message} is good!"
+    return "null"
 
-print(get_initial("Argayosa"))
-print(get_initial("De La Rosa"))
 
-#logging for end
-logging.info("ending..")
+def get_initial(last_name: str) -> str:
+    first_letter = last_name.strip()[0].upper() if last_name.strip() else ""
+    return f"Initial: {first_letter}"
+
+
+def main() -> None:
+    logging.info("Starting dgroup session...")
+
+    result = check_message("God")
+    print(result)
+
+    for num in range(1, 6):
+        print(num)
+
+    print(get_initial("Argayosa"))
+    print(get_initial("De La Rosa"))
+
+    logging.info("Ending session...")
+
 
 if __name__ == "__main__":
-  logging.info("start")
-  logging.info("dgroup session")
+    main()
