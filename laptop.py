@@ -17,7 +17,7 @@ DISCOUNT_THRESHOLD = 50.0  # Added line 1: Constant for discount rule
 
 def order_processing(order_name: str, base_price: float) -> float:
     logging.info(MENU_MESSAGES.get(order_name, "The default order."))
-    if base_price > DISCOUNT_THRESHOLD:
+    if base_price >= DISCOUNT_THRESHOLD:
         logging.info("20% discount applied!")
         return base_price * 0.8
     return base_price
