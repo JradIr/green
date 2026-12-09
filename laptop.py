@@ -1,8 +1,9 @@
 import logging
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+logger = logging.getLogger(__name__)
 
-MENU_MESSAGES = {
+MENU_MESSAGES: dict[str, str] = {
     "coke": "You chose coke.",
     "sprite": "You chose sprite.",
     "pizza": "You chose pizza.",
@@ -12,43 +13,64 @@ MENU_MESSAGES = {
     "adobo": "ansarap ng adobo",
     "log": "november 12",
 }
-DISCOUNT_THRESHOLD = 50.0  # Added line 1: Constant for discount rule
+
+DISCOUNT_THRESHOLD = 50.0
+DISCOUNT_RATE = 0.20
 
 
-def order_processing(order_name: str, base_price: float) -> float:
-    logging.info(MENU_MESSAGES.get(order_name, "The default order."))
-    if base_price >= DISCOUNT_THRESHOLD:
-        logging.info("20% discount applied!")
-        return base_price * 0.8
-    return base_price
-
-
-def run_counter(limit: int = 10) -> None:
-    for x in range(1, limit + 1):
-        print(x)
-
-
-def print_receipt(order: str, price: float) -> None:
-    print("-" * 20)
-    print(f"Order: {order.title()}")
-    print(f"Total is: ${price:.2f}")
-    print("-" * 20)
-
-
-def interact(action: str) -> str:
+def format_action_message(action: str) -> str:
     return f"You will {action}"
 
 
-if __name__ == "__main__":
-    order_input = input("What is your order: ").strip().lower()
-    try:
-        price_input = float(input("What is your price: "))
-        if price_input < 0:
-            raise ValueError("Price cannot be negative.")
+def calculate_total(order_name: str, base_price: float) -> float:
+    message = MENU_MESSAGES.get(order_name, "The default order.")
+    logger.info(message)
 
-        print(interact(f"order {order_input}"))  # Added line 2: Uses interact()
-        calculated_price = order_processing(order_input, price_input)
-        print_receipt(order_input, calculated_price)
+    if base_price >= DISCOUNT_THRESHOLD:
+        logger.info("%.0f%% discount applied!", DISCOUNT_RATE * 100)
+        return base_price * (1 - DISCOUNT_RATE)
+
+    return base_price
+
+
+def print_receipt(order: str, total_price: float) -> None:
+    divider = "-" * 20
+    print(divider)
+    print(f"Order: {order.title()}")
+    print(f"Total is: ${total_price:.2f}")
+    print(divider)
+
+
+def run_counter(limit: int = 10) -> None:
+    for count in range(1, limit + 1):
+        print(count)
+
+
+def prompt_order_details() -> tuple[str, float]:
+    order_name = input("What is your order: ").strip().lower()
+    raw_price = input("What is your price: ").strip()
+
+    try:
+        price = float(raw_price)
+    except ValueError as exc:
+        raise ValueError("Price must be a valid number.") from exc
+
+    if price < 0:
+        raise ValueError("Price cannot be negative.")
+
+    return order_name, price
+
+
+def main() -> None:
+    try:
+        order_name, base_price = prompt_order_details()
+        print(format_action_message(f"order {order_name}"))
+        total_price = calculate_total(order_name, base_price)
+        print_receipt(order_name, total_price)
         run_counter()
-    except ValueError as e:
-        logging.error(f"Invalid input: {e}")
+    except ValueError as err:
+        logger.error("Invalid input: %s", err)
+
+
+if __name__ == "__main__":
+    main()
