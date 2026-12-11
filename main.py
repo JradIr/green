@@ -13,8 +13,7 @@ class SentenceRepeater:
     def display(self) -> None:
         self.repeat_count += 1
         timestamp = datetime.now().strftime("%H:%M:%S")
-        entry = f"[{timestamp}] (#{self.repeat_count}) {self.sentence}"
-        print(entry)
+        print(f"[{timestamp}] (#{self.repeat_count}) {self.sentence}")
         self.history.append({"time": timestamp, "output": self.sentence})
 
     def update_sentence(self, new_sentence: str) -> None:
@@ -41,20 +40,17 @@ def get_valid_sentence(prompt: str) -> str:
 
 def main() -> None:
     logging.info("Starting SentenceRepeater...")
-    initial = get_valid_sentence("Provide a random sentence: ")
-    repeater = SentenceRepeater(initial)
+    repeater = SentenceRepeater(get_valid_sentence("Provide a random sentence: "))
     repeater.display()
-
     while True:
-        command = input("\nPress Enter to repeat, 'new' to change sentence, or 'exit' to quit: ").strip().lower()
-
+        prompt = "\nPress Enter to repeat, 'new' to change sentence, or 'exit' to quit: "
+        command = input(prompt).strip().lower()
         if command == "exit":
             repeater.show_summary()
             logging.info("Exiting the program. Goodbye!")
             break
-        elif command == "new":
-            updated = get_valid_sentence("Enter a new sentence: ")
-            repeater.update_sentence(updated)
+        if command == "new":
+            repeater.update_sentence(get_valid_sentence("Enter a new sentence: "))
             repeater.display()
         elif command == "":
             repeater.display()
