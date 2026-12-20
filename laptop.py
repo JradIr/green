@@ -45,7 +45,7 @@ def parse_decimal_amount(raw: str, label: str, *, allow_zero: bool = True) -> De
     quantized = value.quantize(CENT, rounding=ROUND_HALF_UP)
     if quantized < ZERO or (not allow_zero and quantized == ZERO):
         comparator = "greater than zero" if not allow_zero else "non-negative"
-        raise ValueError(f"{label} must be {comparator}.")
+        raise ValueError(f"{label} should be {comparator}.")
 
     return quantized
 
